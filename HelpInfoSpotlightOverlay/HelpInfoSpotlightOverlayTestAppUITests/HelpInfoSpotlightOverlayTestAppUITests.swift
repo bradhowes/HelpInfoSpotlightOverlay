@@ -39,7 +39,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
     }
   }
 
@@ -51,7 +51,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
     }
   }
 
@@ -63,7 +63,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
     }
   }
 
@@ -74,7 +74,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
     }
   }
 
@@ -85,7 +85,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
     }
   }
 
@@ -161,7 +161,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
     }
   }
 
@@ -173,7 +173,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
     }
   }
 
@@ -185,7 +185,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
     }
   }
 
@@ -196,7 +196,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
     }
   }
 
@@ -207,7 +207,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
 
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
-      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+      assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
     }
   }
 
