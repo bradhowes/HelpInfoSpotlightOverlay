@@ -112,17 +112,17 @@ struct SpotlightOverlay<ID: Hashable, Overlay: View>: View {
   }
 
   /**
-   Obtain the progress of the current move between items at the given time, using the same spring that drives the animated
-   `scrollTo` so that the overlay and the scrolled content stay in sync.
+   Obtain the progress of the current move between items at the given time.
 
    - parameter date: the time to evaluate
    - returns: value from 0 to 1 (springs may overshoot slightly) or nil if there is no move in flight
    */
   private func progress(at date: Date) -> Double? {
     guard let transition else { return nil }
-    let spring = Spring.smooth(duration: config.viewConfig.animationDuration)
-    let elapsed = date.timeIntervalSince(transition.startTime)
-    return elapsed >= spring.settlingDuration ? 1.0 : spring.value(target: 1.0, time: elapsed)
+    return SpotlightTransition.progress(
+      elapsed: date.timeIntervalSince(transition.startTime),
+      duration: config.viewConfig.animationDuration
+    )
   }
 
   /**
@@ -211,29 +211,5 @@ struct SpotlightOverlay<ID: Hashable, Overlay: View>: View {
 
   private var spotlightBackingColor: Color {
     colorScheme == .light ? config.viewConfig.lightModeMaskColor : config.viewConfig.darkModeMaskColor
-  }
-}
-
-private extension CGFloat {
-  func interpolated(to other: CGFloat, fraction: Double) -> CGFloat { self + (other - self) * fraction }
-}
-
-private extension CGPoint {
-  func interpolated(to other: CGPoint, fraction: Double) -> CGPoint {
-    .init(
-      x: x.interpolated(to: other.x, fraction: fraction),
-      y: y.interpolated(to: other.y, fraction: fraction)
-    )
-  }
-}
-
-private extension CGRect {
-  func interpolated(to other: CGRect, fraction: Double) -> CGRect {
-    .init(
-      x: minX.interpolated(to: other.minX, fraction: fraction),
-      y: minY.interpolated(to: other.minY, fraction: fraction),
-      width: width.interpolated(to: other.width, fraction: fraction),
-      height: height.interpolated(to: other.height, fraction: fraction)
-    )
   }
 }

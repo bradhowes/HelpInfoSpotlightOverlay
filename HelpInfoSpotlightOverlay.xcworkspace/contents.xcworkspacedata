@@ -2,7 +2,7 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "group:Package.swift">
+      location = "group:">
    </FileRef>
    <FileRef
       location = "group:HelpInfoSpotlightOverlay/HelpInfoSpotlightOverlay.xcodeproj">

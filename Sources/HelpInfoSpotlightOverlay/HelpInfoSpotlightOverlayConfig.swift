@@ -119,7 +119,7 @@ extension HelpInfoOverlayConfig {
    - parameter anchors: the mapping of IDs to view anchors
    - returns: the new ID to select, or nil if none found.
    */
-  func previousId(selected: ID, anchors: AnchorMap) -> ID? {
+  func previousId<Value>(selected: ID, anchors: [ID: Value]) -> ID? {
     if var index = orderedIDs.firstIndex(of: selected) {
       for _ in 0..<orderedIDs.count {
         index = index == orderedIDs.startIndex ? orderedIDs.endIndex - 1 : orderedIDs.index(before: index)
@@ -139,7 +139,7 @@ extension HelpInfoOverlayConfig {
    - parameter anchors: the mapping of IDs to view anchors
    - returns: the new ID to select, or nil if none found.
    */
-  func nextId(selected: ID, anchors: AnchorMap) -> ID? {
+  func nextId<Value>(selected: ID, anchors: [ID: Value]) -> ID? {
     if var index = orderedIDs.firstIndex(of: selected) {
       for _ in 0..<orderedIDs.count {
         index = index == orderedIDs.endIndex - 1 ? orderedIDs.startIndex : orderedIDs.index(after: index)
