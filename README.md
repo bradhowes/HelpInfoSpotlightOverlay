@@ -14,7 +14,7 @@ Swift package that provides an elegant way to spotlight a SwiftUI view and displ
 * Can "scroll to" a view item to make it visible before showing the help info.
 * Allows for customized positioning of the help info overlay and sizing of the spotlight frame.
 * Properly renders over sheets.
-* Works on macOS (with minor issues).
+* Works on macOS.
 
 ## Usage Example
 
@@ -119,7 +119,7 @@ This is only necessary when using the built-in `helpInfoOverlay`.
 The `helpInfoSpotlightOverlay` view modifier requires three values, but it accepts addional, optional ones to customize the
 behavior and appearance of the spotlight and the help info overlays.
 
-```
+```swift
 public func helpInfoSpotlightOverlay<ID: Hashable, Overlay: View>(
   selection: Binding<ID?>,
   orderedIDs: [ID] = [],
@@ -152,7 +152,7 @@ the (defaults given in parentheses):
 * `darkModeMaskColor` -- color of the masking overlay view (a sepia tone)
 * `scrollToItem` -- when `true`, attempts to make visible the view to spotlight. (true)
 * `windowedMode` -- controls if the overlays are in a custom UIWindow for better rendering (`.useCustomWindow`)
-view hiearchy attached to the view modifier.
+view hiearchy attached to the view modifier (not used on macOS).
 
 The `scrollToItem` is done by wrapping the main view in a `ScrollViewReader` and then calling `scrollTo` with the ID of the 
 view to highlight. This seems to work OK, but it can be disabled if the use of the `ScrollViewReader` is causing issues with 
@@ -168,7 +168,7 @@ adjustments to handle "dark" mode and to show off the `scrollTo` functionality.)
 
 Besides the [TutorialSpotlight][ts] mentioned above, another nice alternative is [Beacon][beacon]. It offers a way to actually drive
 a guided tour of your app's features without too much effort. I studied how it creates and manages a top-level UI window, and I 
-implemented something similar that worked with what I already working as a view modifier.
+implemented something similar that worked with what I already had working as a view modifier.
 
 [spi]: https://swiftpackageindex.com/bradhowes/HelpInfoSpotlightOverlay
 [spiv]: https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fbradhowes%2FHelpInfoSpotlightOverlay%2Fbadge%3Ftype%3Dswift-versions

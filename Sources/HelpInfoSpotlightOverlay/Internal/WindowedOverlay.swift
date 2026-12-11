@@ -181,17 +181,23 @@ private struct WindowedOverlay<ID: Hashable, Overlay: View>: View {
 
 #else
 
+/**
+ Implementation of custom WindowManager for macOS. Only defines the type since one is never created on macOS.
+ */
 @MainActor
 final class WindowManager<ID: Hashable, Overlay: View> {
   init() {}
 
   func show(
     selection: Binding<ID?>,
-    config: Config<ID, Overlay>,
+    config: HelpInfoOverlayConfig<ID, Overlay>,
     anchors: [ID: Anchor<CGRect>],
     scrollViewProxy: ScrollViewProxy?,
-    animationNamespace: Namespace.ID
-  ) {}
+    animationNamespace: Namespace.ID,
+    colorScheme: ColorScheme
+  ) -> some View {
+    fatalError()
+  }
 }
 
 #endif // os(iOS)

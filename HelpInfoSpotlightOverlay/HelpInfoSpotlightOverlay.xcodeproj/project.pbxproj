@@ -554,7 +554,7 @@
 			repositoryURL = "https://github.com/pgssoft/XCTestParametrizedMacro";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.0.1;
+				minimumVersion = 0.0.0;
 			};
 		};
 		BDB329AC2FCF11290009AF13 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
@@ -562,7 +562,7 @@
 			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.19.2;
+				minimumVersion = 1.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

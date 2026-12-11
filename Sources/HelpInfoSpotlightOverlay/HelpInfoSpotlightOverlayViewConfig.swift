@@ -30,9 +30,29 @@ public struct HelpInfoSpotlightOverlayViewConfig {
   public var darkModeMaskColor: Color
   /// When `true` performa a `scrollTo` on the item being spotlit in order to place it fully on the screen.
   public var scrollToItem: Bool
-  /// Controls whether a custom window holds the overlay. Improves rendering results when enabled.
-  public var windowedMode: HelpInfoSpotlightWindowedMode
+  /// Controls whether a custom window holds the overlay. Improves rendering results when enabled. Ignored on macOS.
+  public let windowedMode: HelpInfoSpotlightWindowedMode
 
+  /**
+   Initialize new configuration instance.
+
+   All values have meaningful defaults. They can be changed here, or after creestion via their `var` attributes. Currently,
+   there is no validation of the values.
+
+   - parameter spotlightPadding the amount of padding added to the spotlight shown on an item
+   - parameter cornerRadius the corner radius applied to the overlay rectangle
+   - parameter blurRadius the mount of blurring to apply to the spotlight
+   - parameter horizontalPadding amount of padding between the leading and trailing edges of the overlay and its content
+   - parameter verticalPadding amount of padding between the top and bottom edges of the overlay and its content
+   - parameter verticalSeparation amount of separation between the item under the spotlight and the overlay
+   - parameter animationDuration the lifetime of animations involving the overlays
+   - parameter lightModeDimmingOpacity how much to dim the app view when showing an overlay in light mode
+   - parameter lightModeMaskColor the color to use to fill the maxking overlay in light mode
+   - parameter darkModeDimmingOpacity how much to dim the app view when showing an overlay in dark mode
+   - parameter darkModeMaskColor the color to use to fill the maxking overlay in dark mode
+   - parameter scrollToItem when true tries to make the item under the spotlight visible before showing its help info
+   - parameter windowMode determines if custom window holdes the overlay on iOS. Not applicable on macOS (ignored)
+   */
   public init(
     spotlightPadding: CGFloat = 8.0,
     cornerRadius: CGFloat = 28.0,
@@ -60,6 +80,11 @@ public struct HelpInfoSpotlightOverlayViewConfig {
     self.darkModeDimmingOpacity = darkModeDimmingOpacity
     self.darkModeMaskColor = darkModeMaskColor
     self.scrollToItem = scrollToItem
+#if os(macOS)
+    self.windowedMode = .none
+#else
     self.windowedMode = windowedMode
+#endif
+
   }
 }

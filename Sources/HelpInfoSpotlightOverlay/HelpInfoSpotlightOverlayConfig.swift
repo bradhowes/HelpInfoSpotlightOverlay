@@ -12,19 +12,21 @@ public struct HelpInfoOverlayConfig<ID: Hashable, Overlay: View> {
   public typealias Framer = (_ id: ID, _ anchor: Anchor<CGRect>, _ proxy: GeometryProxy, _ config: Self) -> CGRect
   public typealias Generator = (_ id: ID, _ actions: HelpInfoSpotlightOverlayActions, _ colorScheme: ColorScheme) -> Overlay
 
+  /// The collection of item IDs, ordered by the sequence in which their help info will be displayed.
   public let orderedIDs: [ID]
+  /// The view configuration to use in the overlay.
   public let viewConfig: HelpInfoSpotlightOverlayViewConfig
+  /// The overlay content generator to use.
   public let generator: Generator
+  /// The function to call to generate the location where the overlay will appear.
   public let placer: Placer?
+  /// The function to call to adjust the overlay's frame.
   public let framer: Framer?
 
+  //// The WindowManager to use to host the overlay. This is only needed on iOS -- macOS works just fine without one.
   @MainActor
   var windowManager: WindowManager<ID, Overlay>? {
-#if os(iOS)
     viewConfig.windowedMode == .useCustomWindow ? WindowManager<ID, Overlay>() : nil
-#else
-    nil
-#endif
   }
 
   /**
@@ -94,7 +96,8 @@ extension HelpInfoOverlayConfig {
   /**
    Calculate the frame to use for the time in the spotlight.
 
-   This is the default behavior when there is not a custom `framer` methoed.
+   This is the default behavior when there is not a custom `framer` methoed. Honors any padding found in the overlay's
+   view configuration, and avoids any safe areas (WIP).
 
    - parameter anchor: the anchor of the item in the spotlight.
    - parameter proxy: the proxy to use to obtain geometric values from the anchor

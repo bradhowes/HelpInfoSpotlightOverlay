@@ -8,7 +8,7 @@ import SwiftUI
 extension View {
 
   /**
-   Install a help info overlay onto the current view.
+   Install a help info overlay onto the current view hierarchy.
 
    - parameter selection: a binding to the state variable that controls which item is under the spotlight.
    - parameter config: the complete configuration for the overlay view and operation.
