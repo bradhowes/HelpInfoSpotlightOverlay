@@ -10,6 +10,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
 
   override func setUpWithError() throws {
     continueAfterFailure = false
+    // The launch timing tests may leave the simulator in the landscape orientation. For now, all snapshot tests are done
+    // in the portrait orientation.
     XCUIDevice.shared.orientation = .portrait
   }
 

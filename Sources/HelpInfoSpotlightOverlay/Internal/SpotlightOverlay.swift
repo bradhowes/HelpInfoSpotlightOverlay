@@ -8,9 +8,21 @@ import SwiftUI
 struct SpotlightOverlay<ID: Hashable, Overlay: View>: View {
   typealias AnchorMap = IDAnchorPreferenceKey<ID>.Value
 
+  /**
+   State of an in-flight move from one help item to another. While a move is active, the spotlight and info card are drawn at
+   a blend between where they were when the move started and the *live* location of the new item. Since the new item's
+   location is resolved from its anchor on every frame, the overlay tracks it while an animated `scrollTo` is moving it,
+   and arrives at its final location at the same moment the scroll finishes (both use the same spring).
+   */
+  private struct Transition {
+    let startTime: Date
+    let fromSpotlight: CGRect
+    let fromCard: CGPoint
+  }
+
   @Binding private var selection: ID?
-  @State private var pending: ID?
-  @State private var position: CGPoint = .zero
+  @State private var transition: Transition?
+  @State private var panelSize: CGSize = .zero
 
   private let animationNamespace: Namespace.ID
   private let config: HelpInfoOverlayConfig<ID, Overlay>
@@ -57,61 +69,120 @@ struct SpotlightOverlay<ID: Hashable, Overlay: View>: View {
   }
 
   var body: some View {
-    ZStack(alignment: .topLeading) {
-      // The mask that dims everything on the screen but the item being focused on.
-      spotlightMask
-        .zIndex(1)
+    // Only tick every frame while a move between items is in flight.
+    TimelineView(.animation(paused: transition == nil)) { context in
+      let current = displayed(at: context.date)
+      ZStack(alignment: .topLeading) {
+        // The mask that dims everything on the screen but the item being focused on.
+        spotlightMask(spotlightFrame: current.spotlight)
+          .zIndex(1)
 
-      // The information card that shows the help info for the item being focused on.
-      config.generator(selected, actions, colorScheme)
-        // Generate image from view for proper animation of contents when the view moves and resizes.
-        .drawingGroup()
-        .onGeometryChange(for: CGSize.self) {
-          $0.frame(in: .named(SpotlightCoordinateSpace.name)).size
-        } action: { panelSize in
-          self.position = config.place(panelSize: panelSize, spotlightFrame: spotlightFrame, containerBounds: containerBounds)
-        }
-        .frame(maxWidth: containerBounds.width - config.viewConfig.horizontalPadding * 2)
-        .position(self.position == .zero ? .init(x: containerBounds.midX, y: containerBounds.midY) : self.position)
-        .clipped()
-        .zIndex(2)
-    }
-    .frame(width: containerBounds.width, height: containerBounds.height)
-    .offset(x: -geometryProxy.safeAreaInsets.leading, y: -geometryProxy.safeAreaInsets.top)
-    .animation(.smooth(duration: config.viewConfig.animationDuration), value: position)
-    .onChange(of: pending) {
-      // Postpone the update just a tad so that the anchor location will be valid after scrolling.
-      // This is a hack until we can figure out how to animate the scrollTo and have valid anchor geometries.
-      // (see https://github.com/bradhowes/HelpInfoSpotlightOverlay/issues/2)
-      Task {
-        self.selection = pending
+        // The information card that shows the help info for the item being focused on.
+        config.generator(selected, actions, colorScheme)
+          // Generate image from view for proper animation of contents when the view moves and resizes.
+          .drawingGroup()
+          .onGeometryChange(for: CGSize.self) {
+            $0.frame(in: .named(SpotlightCoordinateSpace.name)).size
+          } action: { panelSize in
+            self.panelSize = panelSize
+          }
+          .frame(maxWidth: containerBounds.width - config.viewConfig.horizontalPadding * 2)
+          .position(current.card)
+          .clipped()
+          .zIndex(2)
       }
+      .frame(width: containerBounds.width, height: containerBounds.height)
+      .offset(x: -geometryProxy.safeAreaInsets.leading, y: -geometryProxy.safeAreaInsets.top)
+      // Outside of a move, animate card position changes (e.g. due to a change in the card's size). During a move, the
+      // timeline drives the card location, so no implicit animation must be applied on top of it.
+      .animation(transition == nil ? animation : nil, value: current.card)
     }
   }
 
-  private func setPending(_ value: ID) {
-    if self.pending != value {
+  private var animation: Animation { .smooth(duration: config.viewConfig.animationDuration) }
+
+  /**
+   Calculate the location of the center of the info card for a given spotlight frame.
+   */
+  private func cardPosition(for spotlightFrame: CGRect) -> CGPoint {
+    if panelSize == .zero {
+      return .init(x: containerBounds.midX, y: containerBounds.midY)
+    }
+    return config.place(panelSize: panelSize, spotlightFrame: spotlightFrame, containerBounds: containerBounds)
+  }
+
+  /**
+   Obtain the progress of the current move between items at the given time, using the same spring that drives the animated
+   `scrollTo` so that the overlay and the scrolled content stay in sync.
+
+   - parameter date: the time to evaluate
+   - returns: value from 0 to 1 (springs may overshoot slightly) or nil if there is no move in flight
+   */
+  private func progress(at date: Date) -> Double? {
+    guard let transition else { return nil }
+    let spring = Spring.smooth(duration: config.viewConfig.animationDuration)
+    let elapsed = date.timeIntervalSince(transition.startTime)
+    return elapsed >= spring.settlingDuration ? 1.0 : spring.value(target: 1.0, time: elapsed)
+  }
+
+  /**
+   Obtain the spotlight frame and info card position to show at the given time.
+   */
+  private func displayed(at date: Date) -> (spotlight: CGRect, card: CGPoint) {
+    let targetSpotlight = spotlightFrame
+    let targetCard = cardPosition(for: targetSpotlight)
+    guard let transition, let fraction = progress(at: date) else { return (targetSpotlight, targetCard) }
+    return (
+      transition.fromSpotlight.interpolated(to: targetSpotlight, fraction: fraction),
+      transition.fromCard.interpolated(to: targetCard, fraction: fraction)
+    )
+  }
+
+  /**
+   Move the spotlight to a new item, scrolling it into view if possible. The scroll and the overlay move are animated
+   together.
+   */
+  private func move(to value: ID) {
+    guard value != selection else { return }
+    let duration = config.viewConfig.animationDuration
+    guard duration > 0 else {
       scrollViewProxy?.scrollTo(value)
-      self.pending = value
+      selection = value
+      return
+    }
+
+    // Start from wherever the overlay is currently drawn, which may be in the middle of a previous move.
+    let now = Date()
+    let current = displayed(at: now)
+    transition = .init(startTime: now, fromSpotlight: current.spotlight, fromCard: current.card)
+
+    withAnimation(animation, completionCriteria: .removed) {
+      scrollViewProxy?.scrollTo(value)
+      selection = value
+    } completion: {
+      // Ignore completions from moves that were superseded by a newer one.
+      if transition?.startTime == now {
+        transition = nil
+      }
     }
   }
 
   private func previousAction(selected: ID, anchors: AnchorMap, scrollViewProxy: ScrollViewProxy?) {
     if let value = config.previousId(selected: selected, anchors: anchors) {
-      setPending(value)
+      move(to: value)
     }
   }
 
   private func nextAction(selected: ID, anchors: AnchorMap, scrollViewProxy: ScrollViewProxy?) {
     if let value = config.nextId(selected: selected, anchors: anchors) {
-      setPending(value)
+      move(to: value)
     }
   }
 
   /**
    Create the masking layer that dims the main view except for the region under the spotlight.
    */
-  private var spotlightMask: some View {
+  private func spotlightMask(spotlightFrame: CGRect) -> some View {
     ZStack {
 
       // The mask that dims everything on the screen.
@@ -140,5 +211,29 @@ struct SpotlightOverlay<ID: Hashable, Overlay: View>: View {
 
   private var spotlightBackingColor: Color {
     colorScheme == .light ? config.viewConfig.lightModeMaskColor : config.viewConfig.darkModeMaskColor
+  }
+}
+
+private extension CGFloat {
+  func interpolated(to other: CGFloat, fraction: Double) -> CGFloat { self + (other - self) * fraction }
+}
+
+private extension CGPoint {
+  func interpolated(to other: CGPoint, fraction: Double) -> CGPoint {
+    .init(
+      x: x.interpolated(to: other.x, fraction: fraction),
+      y: y.interpolated(to: other.y, fraction: fraction)
+    )
+  }
+}
+
+private extension CGRect {
+  func interpolated(to other: CGRect, fraction: Double) -> CGRect {
+    .init(
+      x: minX.interpolated(to: other.minX, fraction: fraction),
+      y: minY.interpolated(to: other.minY, fraction: fraction),
+      width: width.interpolated(to: other.width, fraction: fraction),
+      height: height.interpolated(to: other.height, fraction: fraction)
+    )
   }
 }
