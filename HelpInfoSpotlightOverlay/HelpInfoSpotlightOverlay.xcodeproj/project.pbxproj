@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		BD358C8D2FB5D687003F1166 /* HelpInfoSpotlightOverlay in Frameworks */ = {isa = PBXBuildFile; productRef = BD358C8C2FB5D687003F1166 /* HelpInfoSpotlightOverlay */; };
+		BD358C8F2FB5D687003F1166 /* HelpInfoSpotlightOverlayDemo in Frameworks */ = {isa = PBXBuildFile; productRef = BD358C8E2FB5D687003F1166 /* HelpInfoSpotlightOverlayDemo */; };
 		BDA4DCE42FD039B4007482B8 /* XCTestParametrizedMacro in Frameworks */ = {isa = PBXBuildFile; productRef = BDA4DCE32FD039B4007482B8 /* XCTestParametrizedMacro */; };
 		BDB329AE2FCF2AAA0009AF13 /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = BDB329AD2FCF2AAA0009AF13 /* SnapshotTesting */; };
 /* End PBXBuildFile section */
@@ -61,6 +62,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD358C8D2FB5D687003F1166 /* HelpInfoSpotlightOverlay in Frameworks */,
+				BD358C8F2FB5D687003F1166 /* HelpInfoSpotlightOverlayDemo in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -126,6 +128,7 @@
 			name = HelpInfoSpotlightOverlayTestApp;
 			packageProductDependencies = (
 				BD358C8C2FB5D687003F1166 /* HelpInfoSpotlightOverlay */,
+				BD358C8E2FB5D687003F1166 /* HelpInfoSpotlightOverlayDemo */,
 			);
 			productName = HelpInfoSpotlightOverlayTestApp;
 			productReference = BD37BBA22FA0BB9D0099F646 /* HelpInfoSpotlightOverlayTestApp.app */;
@@ -572,6 +575,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BD358C7E2FB5D561003F1166 /* XCLocalSwiftPackageReference "../../HelpInfoSpotlightOverlay" */;
 			productName = HelpInfoSpotlightOverlay;
+		};
+		BD358C8E2FB5D687003F1166 /* HelpInfoSpotlightOverlayDemo */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD358C7E2FB5D561003F1166 /* XCLocalSwiftPackageReference "../../HelpInfoSpotlightOverlay" */;
+			productName = HelpInfoSpotlightOverlayDemo;
 		};
 		BDA4DCE32FD039B4007482B8 /* XCTestParametrizedMacro */ = {
 			isa = XCSwiftPackageProductDependency;

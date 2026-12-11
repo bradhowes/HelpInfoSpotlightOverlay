@@ -1,6 +1,7 @@
-import SwiftUI
+// Copyright © 2026 Brad Howes. All rights reserved.
 
-#if DEBUG
+import HelpInfoSpotlightOverlay
+import SwiftUI
 
 /**
  Originally based on Artem Mirzabekian's repo -- https://github.com/Livsy90/TutorialSpotlight
@@ -414,5 +415,3 @@ public func tutorialSpotlightDemo(enableAnimations: Bool = true, enableScrollTo:
 #Preview {
   tutorialSpotlightDemo(enableAnimations: true, enableScrollTo: true)
 }
-
-#endif // DEBUG

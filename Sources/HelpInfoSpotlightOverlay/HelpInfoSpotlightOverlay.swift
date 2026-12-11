@@ -124,23 +124,3 @@ extension View {
     modifier(ViewTagModifier(id: id))
   }
 }
-
-#if DEBUG
-
-#Preview {
-
-#if os(macOS)
-
-  TutorialSpotlightDemo()
-    .frame(width: 800, height: 600)
-
-#else
-
-  TutorialSpotlightDemo()
-
-#endif
-
-}
-
-#endif // DEBUG
-

@@ -1,6 +1,6 @@
 // Copyright © 2026 Brad Howes. All rights reserved.
 
-import HelpInfoSpotlightOverlay
+import HelpInfoSpotlightOverlayDemo
 import SwiftUI
 
 struct ContentView: View {

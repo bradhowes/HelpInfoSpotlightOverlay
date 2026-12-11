@@ -11,6 +11,12 @@ let package = Package(
     .library(
       name: "HelpInfoSpotlightOverlay",
       targets: ["HelpInfoSpotlightOverlay"]
+    ),
+    // Demonstration views and SwiftUI previews. Kept out of the main library so they do not ship with it (nor count
+    // against its test coverage).
+    .library(
+      name: "HelpInfoSpotlightOverlayDemo",
+      targets: ["HelpInfoSpotlightOverlayDemo"]
     )
   ],
   dependencies: [
@@ -18,6 +24,10 @@ let package = Package(
   targets: [
     .target(
       name: "HelpInfoSpotlightOverlay"
+    ),
+    .target(
+      name: "HelpInfoSpotlightOverlayDemo",
+      dependencies: ["HelpInfoSpotlightOverlay"]
     ),
     .testTarget(
       name: "HelpInfoSpotlightOverlayTests",

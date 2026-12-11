@@ -171,14 +171,6 @@ private struct WindowedOverlay<ID: Hashable, Overlay: View>: View {
   }
 }
 
-#if DEBUG
-
-#Preview {
-  tutorialSpotlightDemo()
-}
-
-#endif // DEBUG
-
 #else
 
 /**
