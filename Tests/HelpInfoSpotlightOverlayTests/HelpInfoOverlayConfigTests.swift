@@ -13,6 +13,35 @@ private func makeConfig(
   .init(orderedIDs: orderedIDs, generator: { _, _, _ in EmptyView() }, placer: placer)
 }
 
+@Suite("Corner Cases")
+struct ConfigCornerCasesTests {
+
+  @MainActor
+  @Test func customViewConfigNoWindowManager() {
+    let config: Config = .init(
+      orderedIDs: [],
+      viewConfig: .init(windowedMode: .none),
+      generator: { _, _, _ in EmptyView() }
+    )
+    #expect(config.windowManager == nil)
+  }
+
+  @MainActor
+  @Test func customViewConfigWindowManager() {
+    let config: Config = .init(
+      orderedIDs: [],
+      viewConfig: .init(windowedMode: .useCustomWindow),
+      generator: { _, _, _ in EmptyView() }
+    )
+#if os(iOS)
+    #expect(config.windowManager != nil)
+#endif
+#if os(macOS)
+    #expect(config.windowManager == nil)
+#endif
+  }
+}
+
 @Suite("Panel placement")
 struct PanelPlacementTests {
   // Default view config: horizontalPadding = 16, verticalPadding = 24, verticalSeparation = 24
