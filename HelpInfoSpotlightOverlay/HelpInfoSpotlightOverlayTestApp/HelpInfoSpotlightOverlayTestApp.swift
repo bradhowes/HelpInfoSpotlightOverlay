@@ -17,7 +17,9 @@ struct HelpInfoSpotlightOverlayTestApp: App {
   let enableScrollTo: Bool
 
   init() {
-    if ProcessInfo.processInfo.arguments.contains("UITEST") {
+    let arguments = ProcessInfo.processInfo.arguments
+    // UI tests disable animations for deterministic snapshots, unless "ANIMATIONS" asks to keep them.
+    if arguments.contains("UITEST") && !arguments.contains("ANIMATIONS") {
 #if canImport(UIKit)
       UIView.setAnimationsEnabled(false)
 #endif
@@ -25,7 +27,7 @@ struct HelpInfoSpotlightOverlayTestApp: App {
     } else {
       self.enableAnimations = true
     }
-    self.enableScrollTo = !ProcessInfo.processInfo.arguments.contains("NO_SCROLLTO")
+    self.enableScrollTo = !arguments.contains("NO_SCROLLTO")
   }
 
   var body: some Scene {

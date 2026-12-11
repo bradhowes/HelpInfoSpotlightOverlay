@@ -3,27 +3,18 @@
 import SnapshotTesting
 import SwiftUI
 import XCTest
-import XCTestParametrizedMacro
 
-final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
-  let snapshot: Snapshotting<UIImage, UIImage> = .image(precision: 0.9, perceptualPrecision: 0.9)
-
-  override func setUpWithError() throws {
-    continueAfterFailure = false
-    // The launch timing tests may leave the simulator in the landscape orientation. For now, all snapshot tests are done
-    // in the portrait orientation.
-    XCUIDevice.shared.orientation = .portrait
-  }
-
-  func app(appearance: XCUIDevice.Appearance) -> XCUIApplication {
-    XCUIDevice.shared.appearance = appearance
+extension XCTestCase {
+  func app(_ launchArguments: [String] = ["UITEST", "NO_SCROLLTO"], launchHelp: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["UITEST", "NO_SCROLLTO"]
+    app.launchArguments = launchArguments
     app.launch()
     app.activate()
-    app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-    // Make sure that the view is up and available
-    XCTAssertTrue(app.buttons["xmark"].isHittable)
+    if launchHelp {
+      app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+      // Make sure that the view is up and available
+      XCTAssertTrue(app.buttons["xmark"].isHittable)
+    }
     return app
   }
 
@@ -33,19 +24,28 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
     wait(for: [delayExpectation], timeout: timeInterval)
   }
 
-  @Parametrize(input: [XCUIDevice.Appearance.light, .dark], labels: ["light", "dark"])
+  var snapshot: Snapshotting<UIImage, UIImage> { .image(precision: 0.9, perceptualPrecision: 0.9) }
+}
+
+final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
+
+  override func setUp() {
+    continueAfterFailure = false
+    XCUIDevice.shared.appearance = .dark
+    XCUIDevice.shared.orientation = .portrait
+  }
+
   @MainActor
-  func testShowHelpInfo(input appearance: XCUIDevice.Appearance) throws {
-    let image = app(appearance: appearance).windows.firstMatch.screenshot().image
+  func testShowHelpInfo() throws {
+    let image = app().windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       assertSnapshot(of: image.sansStatusBar, as: snapshot)
     }
   }
 
-  @Parametrize(input: [XCUIDevice.Appearance.light, .dark], labels: ["light", "dark"])
   @MainActor
-  func testCloseHelpInfo(input appearance: XCUIDevice.Appearance) throws {
-    let app = app(appearance: appearance)
+  func testCloseHelpInfo() throws {
+    let app = app()
     app.buttons["xmark"].firstMatch.tap()
     XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
 
@@ -55,10 +55,9 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
     }
   }
 
-  @Parametrize(input: [XCUIDevice.Appearance.light, .dark], labels: ["light", "dark"])
   @MainActor
-  func testTapClosesHelpInfo(input appearance: XCUIDevice.Appearance) throws {
-    let app = app(appearance: appearance)
+  func testTapClosesHelpInfo() throws {
+    let app = app()
     app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
     XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
 
@@ -68,10 +67,9 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
     }
   }
 
-  @Parametrize(input: [XCUIDevice.Appearance.light, .dark], labels: ["light", "dark"])
   @MainActor
-  func testGotoNextHelpInfo(input appearance: XCUIDevice.Appearance) throws {
-    let app = app(appearance: appearance)
+  func testGotoNextHelpInfo() throws {
+    let app = app()
     app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
 
     let image = app.windows.firstMatch.screenshot().image
@@ -80,10 +78,9 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
     }
   }
 
-  @Parametrize(input: [XCUIDevice.Appearance.light, .dark], labels: ["light", "dark"])
   @MainActor
-  func testGotoPreviousHelpInfo(input appearance: XCUIDevice.Appearance) throws {
-    let app = app(appearance: appearance)
+  func testGotoPreviousHelpInfo() throws {
+    let app = app()
     app.buttons["arrowshape.left.fill"].firstMatch.tap()
 
     let image = app.windows.firstMatch.screenshot().image
@@ -92,12 +89,218 @@ final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
     }
   }
 
+  /**
+   Walk through help items with animations and `scrollTo` enabled, including items that must be scrolled into view and a
+   move that interrupts one still in flight. No snapshots here since the end state of an animation is timing-sensitive; the
+   checks are on which help card is showing.
+   */
+  @MainActor
+  func testAnimatedNavigationWithScrollTo() throws {
+    let app = app(["UITEST", "ANIMATIONS"], launchHelp: false)
+
+    // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
+    func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
+      let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
+      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
+    }
+
+    app.buttons["questionmark.circle"].firstMatch.tap()
+    expectCard("profile and account settings")
+
+    let next = app.buttons["arrowshape.right.fill"].firstMatch
+    let previous = app.buttons["arrowshape.left.fill"].firstMatch
+
+    // Walk down to "Past Trips", which must be scrolled into view.
+    for fragment in [
+      "This is a test.", "This block manages filters.", "'Budget' smart filter", "'Family' smart filter",
+      "'Food' smart filter", "Show the plan summary.", "List of previous trips"
+    ] {
+      next.tap()
+      expectCard(fragment)
+    }
+
+    // Walk back up, which requires scrolling in the other direction.
+    for fragment in [
+      "Show the plan summary.", "'Food' smart filter", "'Family' smart filter", "'Budget' smart filter",
+      "This block manages filters.", "This is a test."
+    ] {
+      previous.tap()
+      expectCard(fragment)
+    }
+
+    // Start a move, and then start another before the first finishes.
+    next.tap()
+    next.tap()
+    expectCard("'Budget' smart filter")
+
+    app.buttons["xmark"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: 5))
+  }
+}
+
+final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
+
   @MainActor
   func testLaunchPerformance() throws {
     // This measures how long it takes to launch your application.
     measure(metrics: [XCTApplicationLaunchMetric()]) {
       XCUIApplication().launch()
     }
+  }
+}
+
+final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
+
+  override func setUp() {
+    continueAfterFailure = false
+    XCUIDevice.shared.orientation = .portrait
+    XCUIDevice.shared.appearance = .light
+  }
+
+  @MainActor
+  func testShowHelpInfo() throws {
+    let image = app().windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+    }
+  }
+
+  @MainActor
+  func testCloseHelpInfo() throws {
+    let app = app()
+    app.buttons["xmark"].firstMatch.tap()
+    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
+
+    let image = app.windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+    }
+  }
+
+  @MainActor
+  func testTapClosesHelpInfo() throws {
+    let app = app()
+    app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
+    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
+
+    let image = app.windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+    }
+  }
+
+  @MainActor
+  func testGotoNextHelpInfo() throws {
+    let app = app()
+    app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+
+    let image = app.windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+    }
+  }
+
+  @MainActor
+  func testGotoPreviousHelpInfo() throws {
+    let app = app()
+    app.buttons["arrowshape.left.fill"].firstMatch.tap()
+
+    let image = app.windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      assertSnapshot(of: image.sansStatusBar, as: snapshot)
+    }
+  }
+
+  /**
+   Walk through help items with animations and `scrollTo` enabled, including items that must be scrolled into view and a
+   move that interrupts one still in flight. No snapshots here since the end state of an animation is timing-sensitive; the
+   checks are on which help card is showing.
+   */
+  @MainActor
+  func testAnimatedNavigationWithScrollTo() throws {
+    let app = app(["UITEST", "ANIMATIONS"], launchHelp: false)
+
+    // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
+    func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
+      let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
+      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
+    }
+
+    app.buttons["questionmark.circle"].firstMatch.tap()
+    expectCard("profile and account settings")
+
+    let next = app.buttons["arrowshape.right.fill"].firstMatch
+    let previous = app.buttons["arrowshape.left.fill"].firstMatch
+
+    // Walk down to "Past Trips", which must be scrolled into view.
+    for fragment in [
+      "This is a test.", "This block manages filters.", "'Budget' smart filter", "'Family' smart filter",
+      "'Food' smart filter", "Show the plan summary.", "List of previous trips"
+    ] {
+      next.tap()
+      expectCard(fragment)
+    }
+
+    // Walk back up, which requires scrolling in the other direction.
+    for fragment in [
+      "Show the plan summary.", "'Food' smart filter", "'Family' smart filter", "'Budget' smart filter",
+      "This block manages filters.", "This is a test."
+    ] {
+      previous.tap()
+      expectCard(fragment)
+    }
+
+    // Start a move, and then start another before the first finishes.
+    next.tap()
+    next.tap()
+    expectCard("'Budget' smart filter")
+
+    app.buttons["xmark"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testAnimatedNavigationForMovie() throws {
+    let app = app(["UITEST", "ANIMATIONS"], launchHelp: false)
+
+    // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
+    func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
+      let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
+      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
+      Thread.sleep(forTimeInterval: 0.5)
+    }
+
+    app.buttons["questionmark.circle"].firstMatch.tap()
+    expectCard("profile and account settings")
+
+    let next = app.buttons["arrowshape.right.fill"].firstMatch
+    let previous = app.buttons["arrowshape.left.fill"].firstMatch
+
+    // Walk down to "Past Trips", which must be scrolled into view.
+    for fragment in [
+      "This is a test.", "This block manages filters.", "'Budget' smart filter", "'Family' smart filter",
+      "'Food' smart filter", "Show the plan summary.", "List of previous trips"
+    ] {
+      next.tap()
+      expectCard(fragment)
+    }
+
+    // Walk back up, which requires scrolling in the other direction.
+    for fragment in [
+      "Show the plan summary.", "'Food' smart filter", "'Family' smart filter", "'Budget' smart filter",
+      "This block manages filters.", "This is a test."
+    ] {
+      previous.tap()
+      expectCard(fragment)
+    }
+
+    // Start a move, and then start another before the first finishes.
+    next.tap()
+    next.tap()
+    expectCard("'Budget' smart filter")
+
+    app.buttons["xmark"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: 5))
   }
 }
 
