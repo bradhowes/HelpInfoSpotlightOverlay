@@ -35,12 +35,12 @@ jobs:
       with:
         name: coverage
         path: ${{github.workspace }}/coverage
-    # - name: Create Coverage Badge
-    #   uses: schneegans/dynamic-badges-action@v1.7.0
-    #   with:
-    #     auth: ${{ secrets.GIST_UPDATE }}
-    #     gistID: 9216666566d5badd2c824d3524181378
-    #     filename: AUv3Support-coverage.json
-    #     label: Coverage
-    #     message: ${{ env.PERCENTAGE }}
-    #     color: success
+    - name: Create Coverage Badge
+      uses: schneegans/dynamic-badges-action@v1.7.0
+      with:
+        auth: ${{ secrets.GIST_UPDATE }}
+        gistID: b056e6b51b2627b8e6e607518f948fc9
+        filename: HelpInfoSpotlightOverlay.json
+        label: Coverage
+        message: ${{ env.PERCENTAGE }}
+        color: success
