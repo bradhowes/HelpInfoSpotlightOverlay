@@ -20,6 +20,7 @@ let package = Package(
     )
   ],
   dependencies: [
+    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.2")
   ],
   targets: [
     .target(
@@ -31,7 +32,9 @@ let package = Package(
     ),
     .testTarget(
       name: "HelpInfoSpotlightOverlayTests",
-      dependencies: ["HelpInfoSpotlightOverlay"]
+      dependencies: [
+        "HelpInfoSpotlightOverlay"
+      ]
     )
   ]
 )
