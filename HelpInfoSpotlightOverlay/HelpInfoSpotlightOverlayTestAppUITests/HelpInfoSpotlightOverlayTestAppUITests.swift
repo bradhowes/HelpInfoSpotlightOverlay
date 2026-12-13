@@ -12,8 +12,10 @@ extension XCTestCase {
     app.launch()
     app.activate()
     if launchHelp {
+      XCTAssertTrue(app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.waitForExistence(timeout: 10.0))
       app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
       // Make sure that the view is up and available
+      XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForExistence(timeout: 5.0))
       XCTAssertTrue(app.buttons["xmark"].isHittable)
     }
     return app
@@ -40,6 +42,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   @MainActor
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
+    delay(for: 1.0)
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
         assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
@@ -51,8 +54,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testCloseHelpInfo() throws {
     let app = app()
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
-
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -65,8 +68,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testTapClosesHelpInfo() throws {
     let app = app()
     app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
-    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
-
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -79,7 +82,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testGotoNextHelpInfo() throws {
     let app = app()
     app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -92,7 +95,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testGotoPreviousHelpInfo() throws {
     let app = app()
     app.buttons["arrowshape.left.fill"].firstMatch.tap()
-
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -150,17 +153,6 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   }
 }
 
-final class HelpInfoSpotlightOverlayTestAppUITests: XCTestCase {
-
-  @MainActor
-  func testLaunchPerformance() throws {
-    // This measures how long it takes to launch your application.
-    measure(metrics: [XCTApplicationLaunchMetric()]) {
-      XCUIApplication().launch()
-    }
-  }
-}
-
 final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
 
   override func setUp() {
@@ -172,6 +164,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   @MainActor
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
+    delay(for: 1.0)
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
         assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
@@ -183,8 +176,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testCloseHelpInfo() throws {
     let app = app()
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
-
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -197,8 +190,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testTapClosesHelpInfo() throws {
     let app = app()
     app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
-    XCTAssertFalse(app/*@START_MENU_TOKEN@*/.buttons["xmark"]/*[[".otherElements",".buttons[\"exit\"]",".buttons[\"xmark\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.isHittable)
-
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -211,7 +204,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testGotoNextHelpInfo() throws {
     let app = app()
     app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -224,7 +217,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testGotoPreviousHelpInfo() throws {
     let app = app()
     app.buttons["arrowshape.left.fill"].firstMatch.tap()
-
+    delay(for: 1.0)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
