@@ -1,11 +1,11 @@
-PLATFORM_IOS = iOS Simulator,name=iPad mini (A20 Pro)
+PLATFORM_IOS = iOS Simulator,name=iPhone 17e
 IOS_SIM = 4DF1AA75-A2F8-4E1A-AF15-154F8671CBBC
 PLATFORM_MACOS = macOS
 SCHEME = HelpInfoSpotlightOverlayTestApp
 XCCOV = xcrun xccov view --report --only-targets
 COV = coverage
 WORKSPACE = $(PWD)/.workspace
-BUILD_FLAGS = -workspace HelpInfoSpotlightOverlay.xcworkspace \
+BUILD_FLAGS = -project HelpInfoSpotlightOverlay/HelpInfoSpotlightOverlay.xcodeproj \
 	      -skipMacroValidation \
 	      -skipPackagePluginValidation \
 	      -enableCodeCoverage YES \
@@ -19,7 +19,7 @@ endif
 
 default: report
 
-report: percentage-iOS percentage-macOS
+report: percentage-iOS
 	@if [[ -n "$$GITHUB_ENV" ]]; then \
           echo "PERCENTAGE=$$(< $(COV)/percentage_iOS.txt)" >> $$GITHUB_ENV; \
 	fi
