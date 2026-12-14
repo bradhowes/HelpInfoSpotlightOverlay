@@ -1,0 +1,26 @@
+{
+  "configurations" : [
+    {
+      "id" : "61CBC2D6-789D-45CF-813A-903EB7BEF403",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false,
+    "performanceAntipatternCheckerEnabled" : true,
+    "testInteropMode" : "complete"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:HelpInfoSpotlightOverlayTestApp.xcodeproj",
+        "identifier" : "BDB329A02FCF0D650009AF13",
+        "name" : "HelpInfoSpotlightOverlayTestAppUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
