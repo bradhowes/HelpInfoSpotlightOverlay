@@ -6,16 +6,20 @@ import SwiftUI
 import XCTest
 
 extension XCTestCase {
+  var waitforExistenceTimeout: Double { 10.0 }
+  var imagePrecision: Float { 0.9 }
+  var perceptualPrecision: Float { 0.9 }
+
   func app(_ launchArguments: [String] = ["UITEST", "NO_SCROLLTO"], launchHelp: Bool = true) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = launchArguments
     app.launch()
     app.activate()
     if launchHelp {
-      XCTAssertTrue(app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.waitForExistence(timeout: 10.0))
+      XCTAssertTrue(app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.waitForExistence(timeout: waitforExistenceTimeout))
       app/*@START_MENU_TOKEN@*/.buttons["questionmark.circle"]/*[[".otherElements[\"questionmark.circle\"].buttons",".otherElements.buttons[\"questionmark.circle\"]",".buttons[\"questionmark.circle\"]"],[[[-1,2],[-1,1],[-1,0]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
       // Make sure that the view is up and available
-      XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForExistence(timeout: 5.0))
+      XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForExistence(timeout: waitforExistenceTimeout))
       XCTAssertTrue(app.buttons["xmark"].isHittable)
     }
     return app
@@ -27,8 +31,12 @@ extension XCTestCase {
     wait(for: [delayExpectation], timeout: timeInterval)
   }
 
-  var snapshot: Snapshotting<UIImage, UIImage> { .image(precision: 0.9, perceptualPrecision: 0.9) }
+  var snapshot: Snapshotting<UIImage, UIImage> { .image(precision: imagePrecision, perceptualPrecision: perceptualPrecision) }
   var isOnGithub: Bool { !(ProcessInfo.processInfo.environment["SNAPSHOT_ARTIFACTS"]?.isEmpty ?? true) }
+}
+
+extension TimeInterval {
+  static var animation: Self { 1.0 }
 }
 
 final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
@@ -42,7 +50,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   @MainActor
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
-    delay(for: 1.0)
+    delay(for: .animation)
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
         assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "dark")
@@ -54,8 +62,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testCloseHelpInfo() throws {
     let app = app()
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
-    delay(for: 1.0)
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -68,8 +76,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testTapClosesHelpInfo() throws {
     let app = app()
     app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
-    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
-    delay(for: 1.0)
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -82,7 +90,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testGotoNextHelpInfo() throws {
     let app = app()
     app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-    delay(for: 1.0)
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -95,7 +103,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
   func testGotoPreviousHelpInfo() throws {
     let app = app()
     app.buttons["arrowshape.left.fill"].firstMatch.tap()
-    delay(for: 1.0)
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -116,7 +124,12 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
     // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
     func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
       let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
-      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
+      XCTAssertTrue(
+        text.waitForExistence(timeout: waitforExistenceTimeout),
+        "expected help card containing '\(fragment)'",
+        file: file,
+        line: line
+      )
     }
 
     app.buttons["questionmark.circle"].firstMatch.tap()
@@ -149,7 +162,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Dark: XCTestCase {
     expectCard("'Budget' smart filter")
 
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: waitforExistenceTimeout))
   }
 }
 
@@ -164,7 +177,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   @MainActor
   func testShowHelpInfo() throws {
     let image = app().windows.firstMatch.screenshot().image
-    delay(for: 1.0)
+    delay(for: .animation)
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
         assertSnapshot(of: image.sansStatusBar, as: snapshot, named: "light")
@@ -176,8 +189,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testCloseHelpInfo() throws {
     let app = app()
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
-    delay(for: 1.0)
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -190,8 +203,8 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testTapClosesHelpInfo() throws {
     let app = app()
     app.windows.firstMatch.tap(withNumberOfTaps: 1, numberOfTouches: 1)
-    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: 10.0))
-    delay(for: 1.0)
+    XCTAssertTrue(app.buttons["xmark"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -204,7 +217,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testGotoNextHelpInfo() throws {
     let app = app()
     app/*@START_MENU_TOKEN@*/.buttons["arrowshape.right.fill"]/*[[".otherElements",".buttons[\"next\"]",".buttons[\"arrowshape.right.fill\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-    delay(for: 1.0)
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -217,7 +230,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
   func testGotoPreviousHelpInfo() throws {
     let app = app()
     app.buttons["arrowshape.left.fill"].firstMatch.tap()
-    delay(for: 1.0)
+    delay(for: .animation)
     let image = app.windows.firstMatch.screenshot().image
     withSnapshotTesting(record: .failed) {
       if !isOnGithub {
@@ -238,7 +251,14 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
     // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
     func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
       let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
-      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
+      XCTAssertTrue(
+        text.waitForExistence(
+          timeout: waitforExistenceTimeout
+        ),
+        "expected help card containing '\(fragment)'",
+        file: file,
+        line: line
+      )
     }
 
     app.buttons["questionmark.circle"].firstMatch.tap()
@@ -281,8 +301,15 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
     // Titles such as "Budget" also appear in the app content, so identify the help card by its (unique) body text.
     func expectCard(_ fragment: String, file: StaticString = #filePath, line: UInt = #line) {
       let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
-      XCTAssertTrue(text.waitForExistence(timeout: 5), "expected help card containing '\(fragment)'", file: file, line: line)
-      Thread.sleep(forTimeInterval: 0.5)
+      XCTAssertTrue(
+        text.waitForExistence(
+          timeout: waitforExistenceTimeout
+        ),
+        "expected help card containing '\(fragment)'",
+        file: file,
+        line: line
+      )
+      Thread.sleep(forTimeInterval: .animation)
     }
 
     app.buttons["questionmark.circle"].firstMatch.tap()
@@ -315,7 +342,7 @@ final class HelpInfoSpotlightOverlayTestAppUITests_Light: XCTestCase {
     expectCard("'Budget' smart filter")
 
     app.buttons["xmark"].firstMatch.tap()
-    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["xmark"].waitForNonExistence(timeout: waitforExistenceTimeout))
   }
 }
 

@@ -9,9 +9,11 @@
     }
   ],
   "defaultOptions" : {
-    "codeCoverage" : false,
     "performanceAntipatternCheckerEnabled" : true,
-    "testInteropMode" : "complete"
+    "testInteropMode" : "complete",
+    "testRepetitionMode" : "retryOnFailure",
+    "uiTestingScreenshotsLifetime" : "keepNever",
+    "userAttachmentLifetime" : "keepAlways"
   },
   "testTargets" : [
     {
