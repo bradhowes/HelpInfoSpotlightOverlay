@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "2650"
+   LastUpgradeVersion = "2720"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -17,8 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "BD37BBA12FA0BB9D0099F646"
                BuildableName = "HelpInfoSpotlightOverlayTestApp.app"
-               BlueprintName = "HelpInfoSpotlightOverlayTestApp"
-               ReferencedContainer = "container:HelpInfoSpotlightOverlay.xcodeproj">
+               ReferencedContainer = "container:HelpInfoSpotlightOverlayTestApp.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -27,23 +26,17 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
-      <TestPlans>
-         <TestPlanReference
-            reference = "container:HelpInfoSpotlightOverlay.xctestplan"
-            default = "YES">
-         </TestPlanReference>
-      </TestPlans>
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      shouldAutocreateTestPlan = "YES">
       <Testables>
          <TestableReference
-            skipped = "YES"
+            skipped = "NO"
             parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "BDB329A02FCF0D650009AF13"
                BuildableName = "HelpInfoSpotlightOverlayTestAppUITests.xctest"
-               BlueprintName = "HelpInfoSpotlightOverlayTestAppUITests"
-               ReferencedContainer = "container:HelpInfoSpotlightOverlay.xcodeproj">
+               ReferencedContainer = "container:HelpInfoSpotlightOverlayTestApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -58,15 +51,14 @@
       debugDocumentVersioning = "YES"
       debugServiceExtension = "internal"
       allowLocationSimulation = "YES"
-      queueDebuggingEnableBacktraceRecording = "Yes">
+      queueDebuggingEnabled = "No">
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "BD37BBA12FA0BB9D0099F646"
             BuildableName = "HelpInfoSpotlightOverlayTestApp.app"
-            BlueprintName = "HelpInfoSpotlightOverlayTestApp"
-            ReferencedContainer = "container:HelpInfoSpotlightOverlay.xcodeproj">
+            ReferencedContainer = "container:HelpInfoSpotlightOverlayTestApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -82,8 +74,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "BD37BBA12FA0BB9D0099F646"
             BuildableName = "HelpInfoSpotlightOverlayTestApp.app"
-            BlueprintName = "HelpInfoSpotlightOverlayTestApp"
-            ReferencedContainer = "container:HelpInfoSpotlightOverlay.xcodeproj">
+            ReferencedContainer = "container:HelpInfoSpotlightOverlayTestApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
